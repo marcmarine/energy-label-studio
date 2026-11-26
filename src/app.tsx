@@ -2,9 +2,9 @@ import { LocationProvider, lazy, Route, Router } from 'preact-iso'
 import Layout from './components/Layout'
 import Main from './components/Main'
 
-export function App() {
-  const Settings = lazy(() => import('./components/Settings'))
+const Settings = lazy(() => import('./components/Settings'))
 
+export function App() {
   return (
     <LocationProvider>
       <Layout>

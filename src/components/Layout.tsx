@@ -1,10 +1,9 @@
-import { PRODUCT_GROUPS } from 'energy-label'
 import type { ComponentChildren } from 'preact'
 import { useEffect } from 'preact/hooks'
 import { useLocation } from 'preact-iso'
 import { parseSharedData, SHARE_PARAM } from '../lib/share'
-import type { ProductName } from '../lib/types'
 import { useEnergyLabelStore } from '../lib/useEnergyLabelStore'
+import { getTemplateFromPath } from '../lib/utils'
 import LeftPanel from './LeftPanel'
 import PropertiesPanel from './PropertiesPanel'
 
@@ -14,13 +13,10 @@ export default function Layout({ children }: { children: ComponentChildren }) {
   const { path, query, route } = useLocation()
 
   useEffect(() => {
-    const product = Object.keys(PRODUCT_GROUPS).find((key) =>
-      path.includes(key)
-    )
     // Read the current template without subscribing, so label edits don't
     // re-render the whole layout
     const template =
-      (product as ProductName) || useEnergyLabelStore.getState().template
+      getTemplateFromPath(path) || useEnergyLabelStore.getState().template
 
     const sharedValue = query[SHARE_PARAM]
     if (!sharedValue) {

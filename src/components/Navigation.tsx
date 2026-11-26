@@ -1,17 +1,19 @@
 import type { TemplateName } from 'energy-label'
+import { useLocation } from 'preact-iso'
 import { PRODUCT_ICONS, PRODUCTS, PRODUCTS_DISABLED } from '../lib/constants'
 import { useEnergyLabelStore } from '../lib/useEnergyLabelStore'
-import { cx, navigateWithParams } from '../lib/utils'
+import { cx, withSearchParams } from '../lib/utils'
 
 export default function Navigation({ isCollapsed }: { isCollapsed: boolean }) {
   const storedTemplate = useEnergyLabelStore((state) => state.template)
+  const { url } = useLocation()
 
   if (isCollapsed)
     return (
       <nav class="flex flex-col gap-1">
         {PRODUCTS.map((product) => (
           <a
-            href={navigateWithParams(`/${product.key}`)}
+            href={withSearchParams(`/${product.key}`, url)}
             class={cx(
               'button size-9 flex place-content-center',
               storedTemplate === product.key &&
@@ -32,7 +34,7 @@ export default function Navigation({ isCollapsed }: { isCollapsed: boolean }) {
       <nav class="flex flex-col -mx-2">
         {PRODUCTS.map((product) => (
           <a
-            href={navigateWithParams(`/${product.key}`)}
+            href={withSearchParams(`/${product.key}`, url)}
             class={cx(
               'button !px-4 !py-2 !rounded-none text-sm w-full text-left font-medium truncate',
               storedTemplate === product.key &&
@@ -49,7 +51,12 @@ export default function Navigation({ isCollapsed }: { isCollapsed: boolean }) {
         </div>
         {PRODUCTS_DISABLED.map((product) => (
           <a
-            href={navigateWithParams(`/${product.value}`)}
+            href={
+              product.disabled
+                ? undefined
+                : withSearchParams(`/${product.value}`, url)
+            }
+            aria-disabled={product.disabled}
             class={cx(
               '!px-4 button text-sm w-full text-left font-medium truncate',
               storedTemplate === product.value &&

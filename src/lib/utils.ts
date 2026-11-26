@@ -50,11 +50,16 @@ export function getLabelFilename(
   return `${getLabelName(template, data)}.${extension}`
 }
 
-export function navigateWithParams(to: string) {
-  const currentUrl = new URL(window.location.href)
-  const params = currentUrl.search
+export function withSearchParams(to: string, url: string) {
+  const index = url.indexOf('?')
 
-  return `${to}${params}`
+  return index === -1 ? to : `${to}${url.slice(index)}`
+}
+
+export function getTemplateFromPath(path: string) {
+  return Object.keys(PRODUCT_GROUPS).find((key) => path.includes(key)) as
+    | ProductName
+    | undefined
 }
 
 function getTheme(theme: Theme): string {

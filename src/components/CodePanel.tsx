@@ -1,4 +1,4 @@
-import 'va-code-block'
+import { useEffect } from 'preact/hooks'
 import {
   CODE_VARIANTS,
   type CodeVariant,
@@ -18,6 +18,11 @@ export default function CodePanel() {
   )
   const codeVariant = useSettingsStore((state) => state.codeVariant)
   const packageManager = useSettingsStore((state) => state.packageManager)
+
+  // Its import needs CSSStyleSheet, which doesn't exist when prerendering
+  useEffect(() => {
+    import('va-code-block')
+  }, [])
 
   return (
     <div class="px-2 pt-2 pb-4 overflow-auto">

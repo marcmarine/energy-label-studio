@@ -1,10 +1,23 @@
 import '@fontsource-variable/geist'
 import '@fontsource-variable/plus-jakarta-sans'
 import { render } from 'preact'
+import { prerender as ssr } from 'preact-iso'
 import { App } from './app'
 import './index.css'
-import { initializeSettings } from './lib/utils'
+import { useEnergyLabelStore } from './lib/useEnergyLabelStore'
+import { getTemplateFromPath, initializeSettings } from './lib/utils'
 
-initializeSettings()
+if (typeof window !== 'undefined') {
+  initializeSettings()
 
-render(<App />, document.getElementById('app') as HTMLElement)
+  // Not hydrate(): saved state can differ from the prerendered HTML
+  render(<App />, document.getElementById('app') as HTMLElement)
+}
+
+export async function prerender({ url }: { url: string }) {
+  // Layout sets it in an effect, which doesn't run when prerendering
+  const template = getTemplateFromPath(url)
+  if (template) useEnergyLabelStore.getState().setTemplate(template)
+
+  return await ssr(<App />)
+}
