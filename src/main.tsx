@@ -4,6 +4,7 @@ import { render } from 'preact'
 import { prerender as ssr } from 'preact-iso'
 import { App } from './app'
 import './index.css'
+import { getHeadElements, getPageMeta } from './lib/seo'
 import { useEnergyLabelStore } from './lib/useEnergyLabelStore'
 import { getTemplateFromPath, initializeSettings } from './lib/utils'
 
@@ -19,5 +20,12 @@ export async function prerender({ url }: { url: string }) {
   const template = getTemplateFromPath(url)
   if (template) useEnergyLabelStore.getState().setTemplate(template)
 
-  return await ssr(<App />)
+  const { html, links } = await ssr(<App />)
+  const meta = getPageMeta(url)
+
+  return {
+    html,
+    links,
+    head: { title: meta.title, elements: new Set(getHeadElements(meta)) }
+  }
 }

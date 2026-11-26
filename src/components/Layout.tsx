@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useEffect } from 'preact/hooks'
 import { useLocation } from 'preact-iso'
+import { getPageMeta } from '../lib/seo'
 import { parseSharedData, SHARE_PARAM } from '../lib/share'
 import { useEnergyLabelStore } from '../lib/useEnergyLabelStore'
 import { getTemplateFromPath } from '../lib/utils'
@@ -13,6 +14,8 @@ export default function Layout({ children }: { children: ComponentChildren }) {
   const { path, query, route } = useLocation()
 
   useEffect(() => {
+    document.title = getPageMeta(path).title
+
     // Read the current template without subscribing, so label edits don't
     // re-render the whole layout
     const template =
